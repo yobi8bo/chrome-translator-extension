@@ -13,7 +13,9 @@
 ⚡ 极简设计：UI 直观清爽，即用即走。
 
 📸 界面预览 (Screenshots)
-<img width="632" height="862" alt="image" src="https://github.com/user-attachments/assets/559f455c-2dbe-4e16-82df-27f5bfd3bb57" />
+
+<img width="529" height="717" alt="image" src="https://github.com/user-attachments/assets/0dd9eb17-217f-485c-a53f-d5a4563c3fa0" />
+
 
 
 🛠️ 安装与使用 (Installation & Usage)
