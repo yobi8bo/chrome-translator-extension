@@ -1,33 +1,23 @@
 {
   "manifest_version": 3,
-  "name": "AI 英中翻译器",
-  "version": "1.0.0",
-  "description": "使用 Chrome 内置 AI (Translator API) 将英文翻译为中文",
-  "permissions": [
-    "activeTab",
-    "contextMenus",
-    "storage"
-  ],
-  "host_permissions": [
-    "<all_urls>"
-  ],
+  "name": "AI 整页与划词翻译助手",
+  "version": "4.0.0",
+  "description": "基于 Chrome 内置 Translator API 的整页与划词翻译扩展，支持可拖拽翻译框与取消划词自动关闭。",
+  "permissions": ["activeTab", "scripting", "storage"],
   "action": {
     "default_popup": "popup.html",
+    "default_title": "AI 翻译助手",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
-    },
-    "default_title": "AI 英中翻译器"
-  },
-  "background": {
-    "service_worker": "background.js"
+    }
   },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
       "js": ["content.js"],
-      "css": ["content.css"]
+      "run_at": "document_idle"
     }
   ],
   "icons": {

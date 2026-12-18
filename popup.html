@@ -3,465 +3,361 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 英中翻译器</title>
+  <title>AI 翻译助手</title>
   <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+    }
+
     * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
     }
 
     body {
-      width: 420px;
-      min-height: 500px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #f8faff;
-      color: #1a1a2e;
+      width: 360px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 12px;
+      overflow-x: hidden;
     }
 
-    /* Header */
     .header {
-      background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
-      padding: 16px 20px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      margin-bottom: 10px;
     }
 
-    .header-icon {
-      width: 32px;
-      height: 32px;
-      background: rgba(255,255,255,0.2);
-      border-radius: 8px;
+    .brand {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 18px;
-    }
-
-    .header-title {
-      color: #fff;
-      font-size: 16px;
+      gap: 7px;
       font-weight: 600;
+      font-size: 14px;
     }
 
-    .header-subtitle {
-      color: rgba(255,255,255,0.75);
-      font-size: 11px;
-      margin-top: 1px;
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
     }
 
-    /* Status bar */
-    .status-bar {
-      padding: 8px 16px;
+    .badge {
       font-size: 11px;
-      display: flex;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      margin-bottom: 9px;
+    }
+
+    .lang-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
       align-items: center;
       gap: 6px;
+    }
+
+    select {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      height: 32px;
+      padding: 0 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
       background: #fff;
-      border-bottom: 1px solid #e8eaf6;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #bbb;
-      flex-shrink: 0;
-    }
-
-    .status-dot.ready { background: #34a853; }
-    .status-dot.loading { background: #fbbc04; animation: pulse 1s infinite; }
-    .status-dot.error { background: #ea4335; }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
-
-    .status-text { color: #555; }
-
-    /* Main content */
-    .main {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    /* Lang badge */
-    .lang-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .lang-badge {
-      padding: 4px 10px;
-      border-radius: 20px;
+      color: var(--text);
       font-size: 12px;
-      font-weight: 600;
-      background: #e3f2fd;
-      color: #1565c0;
+      outline: none;
+      cursor: pointer;
+      text-overflow: ellipsis;
     }
 
-    .lang-badge.source-zh {
-      background: #fff8e1;
-      color: #e65100;
-    }
-
-    .lang-badge.target-en {
-      background: #e3f2fd;
-      color: #1565c0;
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
     }
 
     .swap-btn {
-      background: #e8eaf6;
-      border: 1.5px solid #c5cae9;
-      color: #3949ab;
-      font-size: 18px;
-      padding: 4px 10px;
+      width: 28px;
+      height: 28px;
       border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
       cursor: pointer;
-      flex: 0 0 auto;
-      transition: all 0.18s;
-      font-weight: bold;
-      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
     }
 
     .swap-btn:hover {
-      background: #c5cae9;
-      transform: rotate(180deg);
+      background: var(--primary-soft);
+      color: var(--primary);
     }
 
-    .lang-arrow {
-      color: #1a73e8;
-      font-size: 16px;
+    .mode-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: 8px;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
     }
 
-    .lang-badge.target {
-      background: #e8f5e9;
-      color: #2e7d32;
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 0;
+      border-radius: 6px;
+      cursor: pointer;
     }
 
-    /* Textarea */
-    .textarea-wrap {
-      position: relative;
+    .mode-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .toggle-row input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px;
+    }
+
+    .btn-primary {
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .status-box {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: none;
+    }
+
+    .status-box.show {
+      display: block;
+    }
+
+    .status-text {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #4f46e5);
+      transition: width 0.2s ease;
+    }
+
+    .quick-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
 
     textarea {
       width: 100%;
-      height: 120px;
-      padding: 12px;
-      border: 1.5px solid #c5cae9;
-      border-radius: 10px;
-      font-size: 13px;
-      line-height: 1.6;
-      resize: none;
-      outline: none;
-      font-family: inherit;
-      background: #fff;
-      color: #1a1a2e;
-      transition: border-color 0.2s;
-    }
-
-    textarea:focus {
-      border-color: #1a73e8;
-    }
-
-    textarea::placeholder {
-      color: #aaa;
-    }
-
-    .char-count {
-      position: absolute;
-      bottom: 8px;
-      right: 10px;
-      font-size: 10px;
-      color: #bbb;
-    }
-
-    /* Button */
-    .btn-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    button {
-      flex: 1;
-      padding: 10px;
-      border: none;
+      height: 62px;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 13px;
+      padding: 7px;
+      font-size: 12px;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 7px;
+    }
+
+    .quick-btn {
+      width: 100%;
+      height: 31px;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.18s;
     }
 
-    .btn-translate {
-      background: linear-gradient(135deg, #1a73e8, #0d47a1);
-      color: #fff;
-    }
-
-    .btn-translate:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
-    }
-
-    .btn-translate:disabled {
-      background: #ccc;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn-clear {
-      background: #f1f3f4;
-      color: #555;
-      flex: 0 0 auto;
-      padding: 10px 14px;
-    }
-
-    .btn-clear:hover {
-      background: #e8eaf6;
-    }
-
-    /* Result */
-    .result-box {
-      background: #fff;
-      border: 1.5px solid #c8e6c9;
-      border-radius: 10px;
-      padding: 12px;
-      min-height: 80px;
-      font-size: 13px;
-      line-height: 1.7;
-      color: #1a1a2e;
-      position: relative;
-    }
-
-    .result-box.empty {
-      color: #bbb;
-      font-style: italic;
-    }
-
-    .result-label {
-      font-size: 11px;
-      color: #888;
-      margin-bottom: 4px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .copy-btn {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: transparent;
-      border: 1px solid #c8e6c9;
-      color: #34a853;
-      padding: 3px 8px;
-      font-size: 11px;
-      border-radius: 5px;
-      flex: none;
-      font-weight: 500;
-    }
-
-    .copy-btn:hover {
-      background: #e8f5e9;
-    }
-
-    /* Progress */
-    .progress-wrap {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      color: #1a73e8;
-      padding: 2px 0;
-    }
-
-    .progress-wrap.show {
-      display: flex;
-    }
-
-    .progress-bar-outer {
-      flex: 1;
-      height: 4px;
-      background: #e3f2fd;
-      border-radius: 2px;
-      overflow: hidden;
-    }
-
-    .progress-bar-inner {
-      height: 100%;
-      background: #1a73e8;
-      border-radius: 2px;
-      width: 0%;
-      transition: width 0.3s;
-    }
-
-    /* Page translate */
-    .divider {
-      border: none;
-      border-top: 1px solid #e8eaf6;
-      margin: 4px 0;
-    }
-
-    .section-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: #888;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
-    }
-
-    .page-btn {
-      width: 100%;
-      background: #f3e5f5;
-      color: #6a1b9a;
-      font-size: 12px;
-      padding: 9px;
+    .quick-result {
+      margin-top: 7px;
+      padding: 7px;
       border-radius: 8px;
-    }
-
-    .page-btn:hover {
-      background: #e1bee7;
-    }
-
-    /* Error */
-    .error-msg {
-      display: none;
-      background: #fce4ec;
-      border: 1px solid #f48fb1;
-      border-radius: 8px;
-      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
       font-size: 12px;
-      color: #c62828;
-      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
     }
 
-    .error-msg.show {
+    .quick-result.show {
       display: block;
     }
 
-    /* Not supported */
-    .not-supported {
-      display: none;
-      padding: 24px 16px;
+    .footer {
+      font-size: 11px;
+      color: #94a3b8;
       text-align: center;
-    }
-
-    .not-supported.show {
-      display: block;
-    }
-
-    .not-supported-icon {
-      font-size: 40px;
-      margin-bottom: 10px;
-    }
-
-    .not-supported h3 {
-      font-size: 14px;
-      color: #333;
-      margin-bottom: 8px;
-    }
-
-    .not-supported p {
-      font-size: 12px;
-      color: #777;
-      line-height: 1.6;
-    }
-
-    .not-supported a {
-      color: #1a73e8;
+      margin-top: 3px;
     }
   </style>
 </head>
 <body>
-
   <div class="header">
-    <div class="header-icon">🌐</div>
-    <div>
-      <div class="header-title">AI 英中翻译器</div>
-      <div class="header-subtitle">Chrome 内置 AI · 本地运行 · 无需联网</div>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>AI 翻译助手</span>
     </div>
+    <span class="badge">本地端 AI</span>
   </div>
 
-  <!-- Status -->
-  <div class="status-bar">
-    <div class="status-dot" id="statusDot"></div>
-    <span class="status-text" id="statusText">正在检查 AI 模型…</span>
-  </div>
-
-  <!-- Not supported message -->
-  <div class="not-supported" id="notSupported">
-    <div class="not-supported-icon">🤖</div>
-    <h3>当前浏览器不支持</h3>
-    <p>
-      Chrome 内置 Translator API 需要 <strong>Chrome 138+</strong>。<br><br>
-      请升级 Chrome，并在 <code>chrome://flags</code> 中启用：<br>
-      <em>Translator API</em>
-      <br><br>
-      <a href="https://developer.chrome.com/docs/ai/translator-api" target="_blank">查看文档 →</a>
-    </p>
-  </div>
-
-  <!-- Main UI -->
-  <div class="main" id="mainUI">
-
-    <!-- Language direction -->
+  <div class="card">
     <div class="lang-row">
-      <span class="lang-badge" id="sourceLangBadge">🇬🇧 英语 (EN)</span>
-      <button class="swap-btn" id="swapBtn" title="切换翻译方向">⇄</button>
-      <span class="lang-badge target" id="targetLangBadge">🇨🇳 中文 (ZH)</span>
+      <select id="sourceLang" title="源语言">
+        <option value="en">英语 (en)</option>
+        <option value="zh">中文 (zh)</option>
+        <option value="zh-Hant">繁中 (zh-Hant)</option>
+        <option value="ja">日语 (ja)</option>
+        <option value="ko">韩语 (ko)</option>
+        <option value="fr">法语 (fr)</option>
+        <option value="de">德语 (de)</option>
+        <option value="es">西语 (es)</option>
+        <option value="ru">俄语 (ru)</option>
+      </select>
+      <button id="swapBtn" class="swap-btn" title="交换语言" type="button">⇄</button>
+      <select id="targetLang" title="目标语言">
+        <option value="zh">中文 (zh)</option>
+        <option value="en">英语 (en)</option>
+        <option value="zh-Hant">繁中 (zh-Hant)</option>
+        <option value="ja">日语 (ja)</option>
+        <option value="ko">韩语 (ko)</option>
+        <option value="fr">法语 (fr)</option>
+        <option value="de">德语 (de)</option>
+        <option value="es">西班牙语 (es)</option>
+        <option value="ru">俄语 (ru)</option>
+      </select>
     </div>
 
-    <!-- Input -->
-    <div>
-      <div class="result-label">输入英文</div>
-      <div class="textarea-wrap">
-        <textarea id="inputText" placeholder="在此输入英文，点击翻译按钮…" maxlength="2000"></textarea>
-        <span class="char-count" id="charCount">0 / 2000</span>
-      </div>
+    <div class="mode-group">
+      <button id="modeReplace" class="mode-btn active" type="button">替换原文</button>
+      <button id="modeBilingual" class="mode-btn" type="button">双语对照</button>
     </div>
 
-    <!-- Buttons -->
-    <div class="btn-row">
-      <button class="btn-translate" id="translateBtn" disabled>⚡ 翻译</button>
-      <button class="btn-clear" id="clearBtn" title="清空">✕</button>
-    </div>
-
-    <!-- Progress -->
-    <div class="progress-wrap" id="progressWrap">
-      <span>正在下载模型</span>
-      <div class="progress-bar-outer">
-        <div class="progress-bar-inner" id="progressBar"></div>
-      </div>
-      <span id="progressPct">0%</span>
-    </div>
-
-    <!-- Error -->
-    <div class="error-msg" id="errorMsg"></div>
-
-    <!-- Output -->
-    <div>
-      <div class="result-label">翻译结果</div>
-      <div class="result-box empty" id="resultBox">
-        翻译结果将显示在此处…
-        <button class="copy-btn" id="copyBtn" style="display:none">复制</button>
-      </div>
-    </div>
-
-    <hr class="divider" />
-
-    <!-- Page translate -->
-    <div>
-      <div class="section-title">🔤 页面翻译</div>
-      <button class="page-btn" id="pageTranslateBtn">翻译当前页面选中文字</button>
-    </div>
-
+    <label class="toggle-row">
+      <span>启用网页划词翻译</span>
+      <input id="selectionToggle" type="checkbox" checked />
+    </label>
   </div>
+
+  <div class="card">
+    <div class="actions">
+      <button id="translatePageBtn" class="btn-primary" type="button">翻译整个页面</button>
+      <button id="restorePageBtn" class="btn-secondary" type="button">还原</button>
+    </div>
+
+    <div id="statusBox" class="status-box">
+      <div class="status-text">
+        <span id="statusMsg">准备就绪</span>
+        <span id="statusPct"></span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="quick-title">快捷文本翻译</div>
+    <textarea id="quickInput" placeholder="输入或粘贴要翻译的文本..."></textarea>
+    <button id="quickTranslateBtn" class="quick-btn" type="button">翻译文本</button>
+    <div id="quickResult" class="quick-result"></div>
+  </div>
+
+  <div class="footer">Chrome Translator API · 本地运行</div>
 
   <script src="popup.js"></script>
 </body>

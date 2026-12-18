@@ -6,24 +6,9 @@
 
 🔒 100% 本地离线运行：无需网络连接，翻译过程完全在本地完成，彻底告别隐私泄露风险。
 
-↔️ 便捷的双向翻译：支持英语 (EN) 与中文 (ZH) 的相互转换，单次支持高达 2000 字符的段落翻译。
-
 🖱️ 页面划词选中翻译：内置“翻译当前页面选中文字”功能，在阅读长篇英文文章或文档时，一键翻译选中文本，无需频繁复制粘贴。
 
 ⚡ 极简设计：UI 直观清爽，即用即走。
-
-📸 界面预览 (Screenshots)
-
-<img width="529" height="717" alt="image" src="https://github.com/user-attachments/assets/0dd9eb17-217f-485c-a53f-d5a4563c3fa0" />
-
-
-
-🛠️ 安装与使用 (Installation & Usage)
-环境要求
-由于本项目依赖 Chrome 的内置 AI 功能，请确保您的 Chrome 浏览器版本支持并已开启相关实验性 API（例如Prompt API for Gemini Nano）：
-
-详细步骤请阅读：https://developer.chrome.com/docs/ai/built-in?hl=zh-cn
-
 
 手动安装步骤
 克隆本仓库到本地：
